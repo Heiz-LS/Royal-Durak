@@ -32,3 +32,20 @@ header{flex:0 0 auto;min-height:0;gap:8px}.header-actions{display:flex;align-ite
 #board .pair .card:nth-child(2){left:8px;top:17px;transform:rotate(5deg)}
 #board .pair .card svg{flex:none;width:100%;height:100%}
 @media(max-width:600px){#felt{padding-inline:29px}#board{gap:5px}}
+
+/* v1.5: adaptive two-row hand and clearer trump indicator */
+#table{grid-template-rows:auto minmax(0,1fr) 44px minmax(calc(var(--hand-card) / .7 + 34px),auto) 48px}
+#hand{display:flex;flex-direction:column;justify-content:center;gap:3px;height:auto;min-height:0;padding:2px 0;overflow:visible}
+#hand .hand-row{position:relative;flex:1 1 0;min-height:calc(var(--hand-card) / .7 + 9px);width:100%;overflow:visible;isolation:isolate}
+#hand.two-rows .hand-row{min-height:calc(var(--hand-card) / .7 + 8px)}
+#hand .card{position:absolute;left:50%;top:3px;width:var(--hand-card);height:calc(var(--hand-card) / .7);padding:0;transform-origin:50% 85%;transform:translateX(calc(-50% + var(--x,0px))) translateY(var(--drop,0px)) rotate(var(--angle,0deg));transition:none;z-index:var(--stack,1)!important}
+#hand .card.selected,#hand .card.selected:hover,#hand .card.selected:focus-visible{transform:translateX(calc(-50% + var(--x,0px))) translateY(calc(var(--drop,0px) - 13px)) rotate(var(--angle,0deg));z-index:100!important;transition:transform .16s ease}
+#hand .hand-row .card.legal{border-width:1px}
+.trump-suit{font-size:clamp(39px,4vw,50px);line-height:1.05;font-family:Georgia,serif;text-shadow:0 2px 8px #0008;color:#f0d69d}
+.deck-count{font-size:12px;margin-top:3px}
+@media(max-width:600px){#table{grid-template-rows:auto minmax(0,1fr) 38px minmax(calc(var(--hand-card) / .7 + 28px),auto) 40px}#hand{gap:2px}#hand .hand-row{min-height:calc(var(--hand-card) / .7 + 5px)}.trump-suit{font-size:39px}}
+@media(max-height:650px){#table{grid-template-rows:auto minmax(0,1fr) 30px minmax(calc(var(--hand-card) / .7 + 22px),auto) 35px}#hand .hand-row{min-height:calc(var(--hand-card) / .7 + 3px)}#hand .card{top:1px}}
+
+/* v1.5.1: larger game information line */
+#info{font-size:clamp(15px,1.7vw,20px)!important;font-weight:600;line-height:1.25}
+@media(max-width:600px){#info{font-size:clamp(14px,3.4vw,18px)!important}}
