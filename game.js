@@ -13,9 +13,11 @@ function renderHand(mine){
  for(const el of existing.values())if(!ids.has(el.dataset.cardId))el.remove();
  const cardWidth=cards.length?(existing.values().next().value?.offsetWidth||parseFloat(getComputedStyle(hand).getPropertyValue('--hand-card'))||90):90;
  const available=hand.clientWidth||window.innerWidth;
- const singleStep=Math.min(cardWidth*.58,Math.max(1,(available-cardWidth-16)/Math.max(1,cards.length-1)));
- const useTwoRows=cards.length>1 && (cards.length-1)*singleStep+cardWidth>available-8;
+ const minTapStep=44;
+ const rowCapacity=Math.max(1,Math.floor((available-cardWidth-8)/minTapStep)+1);
+ const useTwoRows=cards.length>rowCapacity;
  hand.classList.toggle('two-rows',useTwoRows);
+ $('table').classList.toggle('hand-two-rows',useTwoRows);
  hand.replaceChildren();
  const rows=useTwoRows?[document.createElement('div'),document.createElement('div')]:[document.createElement('div')];
  rows.forEach(row=>{row.className='hand-row';hand.append(row)});
@@ -26,15 +28,16 @@ function renderHand(mine){
   el.setAttribute('aria-pressed',String(selected?.id===c.id));
   el.onclick=()=>{if(g.over)return;if(g.turn!==0){notify('Сейчас ход другого игрока.');return;}
    if(g.phase==='defend'){selected=c;for(const node of hand.querySelectorAll('.card')){const active=node.dataset.cardId===c.id;node.classList.toggle('selected',active);node.setAttribute('aria-pressed',String(active));}if(!legal)notify(g.o.mode==='transfer'&&g.board.some(p=>p.a.r===c.r)?transferReason(c):'Эта карта не подходит для отбоя.');}else attack(c);};
-  rows[useTwoRows?Math.floor(i/Math.ceil(cards.length/2)):0].append(el);
+  const rowIndex=useTwoRows?(i<Math.ceil(cards.length/2)?0:1):0;
+  rows[rowIndex].append(el);
  });
  rows.forEach(layoutHandRow);
 }
 function layoutHandRow(row){
  const cards=[...row.children],n=cards.length;if(!n)return;
  const w=cards[0].offsetWidth||90,h=cards[0].offsetHeight||130,avail=row.clientWidth||$('hand').clientWidth||window.innerWidth;
- const step=n>1?Math.max(1,Math.min(w*.58,(avail-w-12)/(n-1))):0;
- const spread=Math.min(18,(n-1)*1.8);
+ const step=n>1?Math.max(1,Math.min(w*.74,(avail-w-8)/(n-1))):0;
+ const spread=n>7?0:Math.min(12,(n-1)*1.5);
  cards.forEach((el,i)=>{const t=n>1?2*i/(n-1)-1:0;el.style.setProperty('--x',`${(i-(n-1)/2)*step}px`);el.style.setProperty('--angle',`${t*spread}deg`);el.style.setProperty('--drop',`${t*t*Math.min(9,h*.07)}px`);el.style.setProperty('--stack',i+1)});
 }
 function layoutHand(){document.querySelectorAll('#hand .hand-row').forEach(layoutHandRow)}

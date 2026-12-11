@@ -46,6 +46,75 @@ header{flex:0 0 auto;min-height:0;gap:8px}.header-actions{display:flex;align-ite
 @media(max-width:600px){#table{grid-template-rows:auto minmax(0,1fr) 38px minmax(calc(var(--hand-card) / .7 + 28px),auto) 40px}#hand{gap:2px}#hand .hand-row{min-height:calc(var(--hand-card) / .7 + 5px)}.trump-suit{font-size:39px}}
 @media(max-height:650px){#table{grid-template-rows:auto minmax(0,1fr) 30px minmax(calc(var(--hand-card) / .7 + 22px),auto) 35px}#hand .hand-row{min-height:calc(var(--hand-card) / .7 + 3px)}#hand .card{top:1px}}
 
-/* v1.5.1: larger game information line */
-#info{font-size:clamp(15px,1.7vw,20px)!important;font-weight:600;line-height:1.25}
-@media(max-width:600px){#info{font-size:clamp(14px,3.4vw,18px)!important}}
+/* v1.6 mobile interaction patch: two-row hand with separated tap zones */
+@media(max-width:600px){
+  #table{grid-template-rows:auto minmax(0,1fr) 38px minmax(calc(var(--hand-card) / .7 + 34px),auto) 40px}
+  #table.hand-two-rows{grid-template-rows:auto minmax(0,1fr) 34px minmax(calc(var(--hand-card) / .7 * 2 + 48px),auto) 40px}
+  #hand{gap:5px;overflow:visible;padding:2px 0}
+  #hand .hand-row{flex:0 0 calc(var(--hand-card) / .7 + 8px);min-height:calc(var(--hand-card) / .7 + 8px);width:100%;overflow:visible;position:relative}
+  #hand.two-rows .hand-row{flex:0 0 calc(var(--hand-card) / .7 + 8px);min-height:calc(var(--hand-card) / .7 + 8px)}
+  #hand .card{top:2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #hand .card.selected,#hand .card.selected:hover,#hand .card.selected:focus-visible{transform:translateX(calc(-50% + var(--x,0px))) translateY(-10px) rotate(var(--angle,0deg))}
+  /* Three columns on the table: the fourth and later tricks flow into row two. */
+  #board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:calc(var(--fit-card) / .7 + 20px);align-content:center;justify-items:center;align-items:start;gap:0 2px;width:100%;height:100%;overflow:hidden;padding:0;touch-action:pan-y}
+  #board .pair,#board .pair:first-child,#board .pair:last-child{width:calc(var(--fit-card) + 12px);height:calc(var(--fit-card) / .7 + 20px);min-width:0;max-width:100%;flex:none;margin:0;transform:none;position:relative}
+  #board .pair:nth-child(n+4){margin-top:-48px;z-index:2}
+  #board .pair .card{width:var(--fit-card);height:calc(var(--fit-card) / .7);min-width:var(--fit-card);max-width:var(--fit-card)}
+  #board .pair .card:nth-child(2){left:8px;top:17px}
+}
+
+
+/* v1.7 mobile layout: move the prompt above the felt and lower/center table cards. */
+@media(max-width:600px){
+  #table{
+    grid-template-rows:auto 32px minmax(190px,1fr) minmax(calc(var(--hand-card) / .7 + 18px),auto) 40px;
+    gap:4px;
+  }
+  #opponents{grid-row:1}
+  #status{
+    grid-row:2;
+    height:32px;
+    min-height:32px;
+    margin:0;
+    padding:0 8px;
+    display:grid;
+    place-items:center;
+    text-align:center;
+    line-height:1.15;
+    font-size:clamp(11px,3vw,13px);
+  }
+  #felt{
+    grid-row:3;
+    min-height:190px;
+    height:100%;
+    align-self:stretch;
+  }
+  #hand{grid-row:4}
+  #actions{grid-row:5}
+  #table.hand-two-rows{
+    grid-template-rows:auto 32px minmax(190px,1fr) minmax(calc((var(--hand-card) / .7) * 2 + 24px),auto) 40px;
+  }
+  #table.hand-two-rows #hand{min-height:calc((var(--hand-card) / .7) * 2 + 24px)}
+  /* Keep the table centered, but lower the card groups slightly inside the felt. */
+  #board{
+    transform:translateY(10px);
+    grid-auto-rows:calc(var(--fit-card) / .7 + 20px);
+    row-gap:0;
+  }
+  /* The second row overlaps gently instead of colliding with the first. */
+  #board .pair:nth-child(n+4){margin-top:-28px}
+}
+@media(max-width:600px) and (max-height:650px){
+  #table{
+    grid-template-rows:auto 28px minmax(150px,1fr) minmax(calc(var(--hand-card) / .7 + 14px),auto) 35px;
+    gap:3px;
+  }
+  #table.hand-two-rows{
+    grid-template-rows:auto 28px minmax(150px,1fr) minmax(calc((var(--hand-card) / .7) * 2 + 18px),auto) 35px;
+  }
+  #status{height:28px;min-height:28px;font-size:11px}
+  #felt{min-height:150px}
+  #table.hand-two-rows #hand{min-height:calc((var(--hand-card) / .7) * 2 + 18px)}
+  #board{transform:translateY(7px)}
+  #board .pair:nth-child(n+4){margin-top:-24px}
+}
